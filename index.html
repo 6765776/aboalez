@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e0c0a"><title>مشويات أبو العز</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head><body>
+<header class="topbar"><div class="brand"><div class="brand-icon"><img id="logo" alt="🔥"></div><div><h1>مشويات أبو العز</h1><p>أهلاً وسهلاً بضيوفنا الكرام 🔥</p></div></div></header>
+<div class="c-wrap">
+
+<section id="p-turn" class="tabpane active">
+ <div class="c-card"><h2>متابعة دورك ⏳</h2><p class="muted">اكتب رقم جوالك المسجل عند الاستقبال</p>
+ <form id="f" style="display:grid;gap:10px"><input id="ph" type="tel" inputmode="tel" placeholder="05xxxxxxxx" required><button class="btn gold full">اعرض دوري</button></form></div>
+ <div id="res" class="hidden"></div>
+ <p class="muted small" style="text-align:center">🔒 لا تُعرض أسماء أو أرقام الزبائن الآخرين · تتحدّث الصفحة تلقائياً</p>
+</section>
+
+<section id="p-menu" class="tabpane">
+ <div class="c-card"><h2>قائمتنا الشهية 🍖</h2><p class="muted">اختر قسماً لتشاهد الأصناف والأسعار</p>
+ <a class="btn gold full" href="https://aboalezgrill.easymenu.site/" target="_blank" rel="noopener">فتح المنيو الكامل</a></div>
+ <div id="cats" class="cat-grid"></div>
+</section>
+
+<section id="p-rev" class="tabpane">
+ <div id="sum" class="c-card"></div>
+ <div class="c-card"><h3>قيّم زيارتك ⭐</h3><p class="muted small">متاح لمن زارنا فعلاً · رأيك يهمنا ويصل للإدارة</p>
+  <div class="rrow"><span>🍖 الأكل</span><div class="stars" data-k="food"></div></div>
+  <div class="rrow"><span>🤝 الخدمة</span><div class="stars" data-k="service"></div></div>
+  <div class="rrow"><span>✨ النظافة</span><div class="stars" data-k="clean"></div></div>
+  <input id="rph" type="tel" inputmode="tel" placeholder="رقم جوالك" style="margin-top:10px">
+  <textarea id="rc" rows="3" placeholder="تعليقك (اختياري)" style="margin-top:10px"></textarea>
+  <button id="rsend" class="btn gold full">إرسال التقييم</button><p id="rmsg" class="message"></p></div>
+ <div id="rlist"></div>
+</section>
+
+<div class="links">
+ <a class="btn outline" href="https://maps.app.goo.gl/fHUbR2YxTmXXAPw49" target="_blank" rel="noopener">📍 موقعنا</a>
+ <a class="btn outline" href="https://www.snapchat.com/add/aboalezgrill" target="_blank" rel="noopener">👻 سناب</a>
+ <a class="btn outline" href="https://www.tiktok.com/@aboalez.grill" target="_blank" rel="noopener">🎵 تيك توك</a>
+</div>
+</div>
+<nav class="c-nav"><button class="active" data-p="turn"><span>⏳</span>دوري</button><button data-p="menu"><span>🍖</span>المنيو</button><button data-p="rev"><span>⭐</span>التقييمات</button></nav>
+<script src="config.js"></script>
+<script>
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id),B='https://aboalezgrill.easymenu.site/';
+$('logo').src=B+'uploads/restaurants/logo/MJbwZyq0are7dX54H19m8ba8JOjjQ3YEQXanymF4.png';
+const CATS=[['المشاوي',18545,'menu_categories/update_67b669d199bc259436.jpg'],['السندوتشات',18546,'menu_categories/update_67b669d1a76e226283.jpg'],['بيتزا وفطائر',18547,'menu_categories/update_67b669d1aaa9764218.jpg'],['المقبلات',18548,'menu_categories/update_67b669d1bfba276816.jpg'],['المشروبات',18549,'menu_categories/update_67b669d1cbd3e41172.jpg'],['العروض 🔥',18619,'menu_categories/update_67b669d75aa2737341.jpg'],['الشاورما',19031,'menu_categories/689cc259e3caf1.52321125.jpg'],['عروض الغداء',34731,'restaurants/logo/MJbwZyq0are7dX54H19m8ba8JOjjQ3YEQXanymF4.png']];
+$('cats').innerHTML=CATS.map(c=>`<a class="cat" href="${B}category/${c[1]}" target="_blank" rel="noopener"><img loading="lazy" src="${B}uploads/${c[2]}" alt=""><span>${c[0]}</span></a>`).join('');
+function go(p){document.querySelectorAll('.tabpane').forEach(x=>x.classList.toggle('active',x.id==='p-'+p));
+ document.querySelectorAll('.c-nav button').forEach(b=>b.classList.toggle('active',b.dataset.p===p));if(p==='rev')loadRev();scrollTo(0,0)}
+document.querySelectorAll('.c-nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+
+let timer,last=null,start=null,done=false,PH='';
+const pick=a=>a[Math.floor(Math.random()*a.length)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const calm=['القهوة والتمر على حسابنا بإذن الله ☕ — جهّزنا لك أطيب المشاوي!','الصبر حلو، والمشاوي أحلى 🔥 دقائق وتكون على سفرتك.','شكراً لصبرك الغالي 🤍 نبذل جهدنا لراحتك.','الطيبين يستاهلون الانتظار الحلو 😊 نقدّرك كثير.'];
+function burst(){if(done)return;done=true;navigator.vibrate?.([200,100,200]);
+ for(let i=0;i<28;i++){const s=document.createElement('span');s.className='confetti';s.textContent=pick(['🔥','✨','🎉','🍖','⭐']);
+  s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5000)}}
+function show(h){const r=$('res');r.innerHTML=h;r.classList.remove('hidden')}
+function draw(d){
+ if(!d.found)return show('<div class="c-card"><h3>ما لقينا تسجيلاً بهذا الرقم 🤔</h3><p class="muted">تأكد من الرقم أو راجع موظف الاستقبال، يسعده خدمتك.</p></div>');
+ if(d.status==='seated'){burst();return show(`<div class="c-card ticket"><div style="font-size:54px">🎉</div><h3>حيّاك الله يا ${esc(d.name)}!</h3><p>غرفتك جاهزة: <b>${esc(d.room)}</b><br>تفضّل مع موظف الاستقبال، بالهناء والعافية 🍽️</p><button class="btn outline full" data-go="rev">قيّم تجربتك بعد الأكل ⭐</button></div>`)}
+ if(d.status==='booking'){const t=new Date(d.booking_at).toLocaleString('ar',{dateStyle:'full',timeStyle:'short'});
+  return show(`<div class="c-card"><h3>مرحباً ${esc(d.name)} 👋</h3><p>حجزك مؤكد في:<br><b>${t}</b><br>ننتظرك بكل شوق 🔥</p></div>`)}
+ if(start===null)start=d.ahead;
+ const pct=d.ahead===0?100:Math.max(8,Math.round((1-d.ahead/Math.max(start,d.ahead))*100));
+ const msg=d.ahead===0?'🎊 أنت التالي! جهّز نفسك، غرفتك على وشك الجاهزية.':d.ahead===1?'🙌 باقي شخص واحد فقط قبلك!':d.ahead<=3?'✨ قربنا! دورك قريب جداً.':'🌿 نقدّر صبرك، أنت في الطريق لوجبة تستاهل الانتظار.';
+ const prog=last!==null&&d.ahead<last?`<p class="message">🚀 تقدّمت! نقص من أمامك ${last-d.ahead}</p>`:'';last=d.ahead;
+ if(d.ahead===0)burst();
+ show(`<div class="c-card ticket"><small class="muted">مرحباً ${esc(d.name)} 👋 · تذكرتك</small><div class="tno">#${d.ticket}</div>
+  <div class="ring" style="--p:${pct}"><div><b>${d.ahead}</b><small class="muted">قبلك</small></div></div>
+  <p>${msg}</p>${prog}${d.ahead?`<p class="muted">⏱️ الوقت التقريبي: ${d.eta} دقيقة (تقدير)</p>`:''}
+  <button class="btn gold full" data-go="menu">شاهد المنيو وأنت تنتظر 🍖</button><p class="muted small">${pick(calm)}</p></div>`);
+}
+async function check(){const {data,error}=await sb.rpc('customer_status',{p_phone:PH});
+ if(error)return show('<div class="c-card"><p>تعذّر الاتصال الآن، حاول بعد لحظات 🙏</p></div>');draw(data)}
+$('f').onsubmit=e=>{e.preventDefault();PH=norm($('ph').value);$('rph').value=PH;last=start=null;done=false;clearInterval(timer);check();timer=setInterval(check,15000)};
+
+/* التقييمات */
+const R={food:0,service:0,clean:0},stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
+document.querySelectorAll('.stars').forEach(s=>{s.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}">★</button>`).join('');
+ s.onclick=e=>{const n=+e.target.dataset.n;if(!n)return;R[s.dataset.k]=n;s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.n<=n))}});
+async function loadRev(){
+ const {data:d}=await sb.rpc('public_reviews');if(!d)return;
+ const o=d.count?((d.food+d.service+d.clean)/3).toFixed(1):null;
+ $('sum').innerHTML=d.count?`<div class="avg">${o}</div><div class="rev st" style="background:none;border:0;text-align:center;padding:0">${stars(o)}</div><p class="muted">من ${d.count} تقييم</p>
+  <p>🍖 الأكل ${d.food} · 🤝 الخدمة ${d.service} · ✨ النظافة ${d.clean}</p>`:'<h3>كن أول من يقيّمنا ⭐</h3>';
+ $('rlist').innerHTML=d.items.map(r=>`<div class="rev"><b>${esc(r.name)}</b> <span class="st">${stars(r.overall)}</span><p>${esc(r.comment)}</p>${r.reply?`<p class="rp">↩️ ${esc(r.reply)}</p>`:''}</div>`).join('');
+}
+$('rsend').onclick=async()=>{
+ const m=$('rmsg');m.textContent='جاري الإرسال...';
+ const {data}=await sb.rpc('submit_review',{p_phone:norm($('rph').value),p_food:R.food,p_service:R.service,p_clean:R.clean,p_comment:$('rc').value});
+ if(!data?.ok){m.textContent=data?.msg||'تعذّر الإرسال، حاول لاحقاً';return}
+ m.innerHTML='شكراً لك يا غالي! 🤍 وصل رأيك للإدارة. ساعدنا أكثر: <a href="https://maps.app.goo.gl/fHUbR2YxTmXXAPw49" target="_blank" rel="noopener">قيّمنا على قوقل 📍</a>';
+ $('rc').value='';loadRev();
+};
+</script></body></html>
