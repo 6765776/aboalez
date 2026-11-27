@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <title>مشويات أبو العز | إدارة المطعم</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">
+    <div class="logo">🔥</div>
+    <div>
+      <h1>مشويات أبو العز</h1>
+      <p>نظام إدارة الغرف والحجوزات</p>
+    </div>
+  </div>
+  <div class="date-box">
+    <div id="date"></div>
+    <div id="clock"></div>
+  </div>
+</header>
+
+<main>
+  <section class="stats">
+    <div class="stat"><span>إجمالي الغرف</span><strong id="total">15</strong></div>
+    <div class="stat"><span>الغرف المتاحة</span><strong id="free">15</strong></div>
+    <div class="stat"><span>الغرف المشغولة</span><strong id="busy">0</strong></div>
+    <div class="stat"><span>الانتظار</span><strong id="waiting">0</strong></div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="home">الرئيسية</button>
+    <button class="tab" data-tab="rooms">الغرف</button>
+    <button class="tab" data-tab="add">تسجيل زبون</button>
+    <button class="tab" data-tab="queue">الانتظار</button>
+    <button class="tab" data-tab="bookings">الحجوزات</button>
+    <button class="tab" data-tab="records">السجلات</button>
+    <button class="tab" data-tab="settings">الإعدادات</button>
+  </nav>
+
+  <section id="home" class="section active">
+    <h2>لوحة التحكم</h2>
+    <div class="card">
+      <h3>مرحباً بك في مشويات أبو العز</h3>
+      <p>الغرف المتاحة: <b id="homeFree">15</b></p>
+      <p>الغرف المشغولة: <b id="homeBusy">0</b></p>
+      <p>الزبائن المنتظرون: <b id="homeQueue">0</b></p>
+      <p>الحجوزات المسبقة: <b id="homeBookings">0</b></p>
+      <button class="btn gold" onclick="showTab('add')">تسجيل زبون جديد</button>
+    </div>
+    <h2>حالة الغرف</h2>
+    <div id="homeRooms" class="room-grid"></div>
+  </section>
+
+  <section id="rooms" class="section">
+    <div class="section-heading">
+      <h2>إدارة الغرف</h2>
+      <button class="btn gold" onclick="openDelivery()">تسليم الغرفة للزبون التالي</button>
+    </div>
+    <div id="roomsGrid" class="room-grid"></div>
+  </section>
+
+  <section id="add" class="section">
+    <h2>تسجيل زبون جديد</h2>
+    <div class="card form-grid">
+      <label>اسم الزبون
+        <input id="guestName" placeholder="الاسم الكامل">
+      </label>
+      <label>رقم الهاتف
+        <input id="guestPhone" type="tel" placeholder="رقم الهاتف">
+      </label>
+      <label>عدد الأشخاص
+        <input id="guestCount" type="number" min="1" value="4">
+      </label>
+      <label>نوع التسجيل
+        <select id="guestType" onchange="toggleAppointment()">
+          <option value="انتظار">انتظار حالي</option>
+          <option value="حجز مسبق">حجز مسبق</option>
+        </select>
+      </label>
+      <label id="appointmentField" hidden>موعد الحجز
+        <input id="appointment" type="datetime-local">
+      </label>
+      <button class="btn gold full" onclick="registerGuest()">حفظ بيانات الزبون</button>
+    </div>
+  </section>
+
+  <section id="queue" class="section">
+    <h2>قائمة انتظار الزبائن</h2>
+    <div id="queueList" class="list"></div>
+    <button class="btn gold" onclick="openDelivery()">تسليم الغرفة للزبون التالي</button>
+  </section>
+
+  <section id="bookings" class="section">
+    <h2>الحجوزات المسبقة</h2>
+    <div id="bookingList" class="list"></div>
+  </section>
+
+  <section id="records" class="section">
+    <h2>سجل الزبائن والعمليات</h2>
+    <input id="search" class="search" placeholder="ابحث بالاسم أو الهاتف أو الغرفة..." oninput="renderRecords()">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الاسم</th><th>الهاتف</th><th>العملية</th>
+            <th>الغرفة</th><th>الأشخاص</th><th>التاريخ</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+      </table>
+    </div>
+    <button class="btn" onclick="exportCSV()">تصدير السجلات</button>
+    <button class="btn" onclick="window.print()">طباعة</button>
+  </section>
+
+  <section id="settings" class="section">
+    <h2>إعدادات المطعم</h2>
+    <div class="card">
+      <label>عدد الغرف
+        <select id="roomNumber">
+          <option>10</option><option>11</option><option>12</option>
+          <option>13</option><option>14</option><option selected>15</option>
+          <option>16</option><option>17</option><option>18</option>
+          <option>19</option><option>20</option>
+        </select>
+      </label>
+      <button class="btn gold" onclick="changeRooms()">حفظ عدد الغرف</button>
+      <hr>
+      <label>اسم الموظف
+        <input id="employee" placeholder="موظف الاستقبال">
+      </label>
+      <button class="btn" onclick="saveEmployee()">حفظ الاسم</button>
+      <hr>
+      <h3>النسخة الاحتياطية</h3>
+      <button class="btn" onclick="backup()">تنزيل نسخة احتياطية</button>
+      <button class="btn" onclick="document.getElementById('restoreFile').click()">استعادة نسخة</button>
+      <input id="restoreFile" type="file" accept=".json" hidden onchange="restore(event)">
+      <hr>
+      <button class="btn danger" onclick="resetSystem()">إعادة ضبط النظام</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal-bg" id="deliveryModal">
+  <div class="modal">
+    <h2>اختيار غرفة للزبون التالي</h2>
+    <p id="nextGuest"></p>
+    <label>الغرفة المتاحة
+      <select id="selectedRoom"></select>
+    </label>
+    <button class="btn gold" onclick="confirmDelivery()">تأكيد التسليم</button>
+    <button class="btn" onclick="closeModal()">إلغاء</button>
+  </div>
+</div>
+
+<footer>مشويات أبو العز © <span id="year"></span></footer>
+
+<script src="script.js"></script>
+</body>
+</html>
